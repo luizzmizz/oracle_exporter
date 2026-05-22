@@ -79,6 +79,7 @@ type CollectorOverrides struct {
 	Uptime            *CollectorOverride `yaml:"uptime"`
 	Dataguard         *CollectorOverride `yaml:"dataguard"`
 	Sanity            *CollectorOverride `yaml:"sanity"`
+	Rman              *CollectorOverride `yaml:"rman"`
 }
 
 // Apply merges per-target overrides on top of the global CollectorSet.
@@ -111,6 +112,7 @@ func (o CollectorOverrides) Apply(base CollectorSet) CollectorSet {
 		Uptime:            apply(o.Uptime, base.Uptime),
 		Dataguard:         apply(o.Dataguard, base.Dataguard),
 		Sanity:            apply(o.Sanity, base.Sanity),
+		Rman:              apply(o.Rman, base.Rman),
 	}
 }
 
@@ -153,6 +155,7 @@ type CollectorSet struct {
 	Uptime            CollectorConfig `yaml:"uptime"`
 	Dataguard         CollectorConfig `yaml:"dataguard"`
 	Sanity            CollectorConfig `yaml:"sanity"`
+	Rman              CollectorConfig `yaml:"rman"`
 }
 
 type CollectorConfig struct {

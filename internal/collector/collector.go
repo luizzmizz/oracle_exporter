@@ -128,5 +128,8 @@ func Build(cfg config.CollectorSet, meta target.Meta) ([]Collector, error) {
 	if cfg.Sanity.IsEnabled() {
 		collectors = append(collectors, &SanityCollector{isCDB: meta.IsCDB})
 	}
+	if cfg.Rman.IsEnabled() {
+		collectors = append(collectors, &RmanCollector{})
+	}
 	return collectors, nil
 }
