@@ -172,6 +172,27 @@
         "refresh": 2,
         "sort": 1,
         "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(oracle_instance_uptime_seconds{instance=\"$instance\"}, asm_target)",
+        "hide": 2,
+        "includeAll": false,
+        "label": "ASM Instance",
+        "multi": false,
+        "name": "asm_instance",
+        "options": [],
+        "query": {
+          "query": "label_values(oracle_instance_uptime_seconds{instance=\"$instance\"}, asm_target)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "sort": 0,
+        "type": "query"
       }
     ]
   },
@@ -1841,7 +1862,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_free_bytes{instance=\"$instance\"}) / max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$instance\"}) * 100",
+          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_free_bytes{instance=\"$asm_instance\"}) / max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$asm_instance\"}) * 100\nor\nmax by (instance, diskgroup, type, state) (oracle_asm_diskgroup_free_bytes{instance=\"$instance\"}) / max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$instance\"}) * 100",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1852,7 +1873,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_used_bytes{instance=\"$instance\"}) / max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$instance\"}) * 100",
+          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_used_bytes{instance=\"$asm_instance\"}) / max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$asm_instance\"}) * 100\nor\nmax by (instance, diskgroup, type, state) (oracle_asm_diskgroup_used_bytes{instance=\"$instance\"}) / max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$instance\"}) * 100",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1863,7 +1884,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_used_bytes{instance=\"$instance\"})",
+          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_used_bytes{instance=\"$asm_instance\"})\nor\nmax by (instance, diskgroup, type, state) (oracle_asm_diskgroup_used_bytes{instance=\"$instance\"})",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1874,7 +1895,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_free_bytes{instance=\"$instance\"})",
+          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_free_bytes{instance=\"$asm_instance\"})\nor\nmax by (instance, diskgroup, type, state) (oracle_asm_diskgroup_free_bytes{instance=\"$instance\"})",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1885,7 +1906,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$instance\"})",
+          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$asm_instance\"})\nor\nmax by (instance, diskgroup, type, state) (oracle_asm_diskgroup_total_bytes{instance=\"$instance\"})",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1896,7 +1917,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_offline_disks{instance=\"$instance\"})",
+          "expr": "max by (instance, diskgroup, type, state) (oracle_asm_diskgroup_offline_disks{instance=\"$asm_instance\"})\nor\nmax by (instance, diskgroup, type, state) (oracle_asm_diskgroup_offline_disks{instance=\"$instance\"})",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -2823,7 +2844,7 @@
         "y": 72
       },
       "id": 23,
-      "title": "Flash Recovery Area",
+      "title": "Recovery",
       "type": "row"
     },
     {
@@ -2882,7 +2903,7 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 18,
+        "w": 13,
         "x": 0,
         "y": 73
       },
@@ -2969,8 +2990,8 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 18,
+        "w": 4,
+        "x": 13,
         "y": 73
       },
       "id": 24,
@@ -3026,8 +3047,8 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 18,
+        "w": 4,
+        "x": 13,
         "y": 76
       },
       "id": 25,
@@ -3085,8 +3106,8 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 18,
+        "w": 4,
+        "x": 13,
         "y": 79
       },
       "id": 26,
@@ -3414,30 +3435,12 @@
       "type": "table"
     },
     {
-      "collapsed": false,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 94
-      },
-      "id": 36,
-      "title": "RMAN Backups",
-      "type": "row"
-    },
-    {
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
+        "defaults": {},
         "overrides": [
           {
             "matcher": {
@@ -3560,10 +3563,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 95
+        "h": 9,
+        "w": 7,
+        "x": 17,
+        "y": 73
       },
       "id": 37,
       "options": {
@@ -3590,7 +3593,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "oracle_rman_backup_age_seconds{instance=\"$instance\"}",
+          "expr": "max by (backup_type, incremental_level, device_type) (oracle_rman_backup_age_seconds{instance=\"$instance\"})",
           "format": "table",
           "instant": true,
           "refId": "A"
@@ -3600,7 +3603,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "oracle_rman_backup_duration_seconds{instance=\"$instance\"}",
+          "expr": "max by (backup_type, incremental_level, device_type) (oracle_rman_backup_duration_seconds{instance=\"$instance\"})",
           "format": "table",
           "instant": true,
           "refId": "B"
@@ -3616,12 +3619,7 @@
           "id": "organize",
           "options": {
             "excludeByName": {
-              "Time": true,
-              "__name__": true,
-              "job": true,
-              "instance": true,
-              "environment": true,
-              "team": true
+              "Time": true
             },
             "indexByName": {
               "backup_type": 0,

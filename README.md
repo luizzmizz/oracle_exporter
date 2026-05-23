@@ -299,6 +299,20 @@ CDB: `CDB_DATA_FILES`. non-CDB: `dba_data_files`.
 
 ---
 
+### `rman`
+
+RMAN backup age and duration per job type, derived from `v$backup_set_details` + `v$backup_datafile`. One row per `(device_type, backup_type, incremental_level)` combination, reflecting the most recent completed job of each type. Controlfile-only autobackups (backup type `D` with no datafile entries) are excluded.
+
+| Metric | Type | Labels | Description |
+|---|---|---|---|
+| `oracle_rman_backup_age_seconds` | Gauge | `device_type`, `backup_type`, `incremental_level` | Seconds since the last completed backup of this type |
+| `oracle_rman_backup_duration_seconds` | Gauge | `device_type`, `backup_type`, `incremental_level` | Elapsed seconds of the most recent backup job |
+
+`backup_type` values: `full`, `incremental`, `archivelog`.  
+`incremental_level`: `0` or `1` for incremental backups; empty string for full and archivelog.
+
+---
+
 ### Scrape self-metrics
 
 Emitted automatically for every collector, every scrape:
