@@ -3593,7 +3593,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (backup_type, incremental_level, device_type) (oracle_rman_backup_age_seconds{instance=\"$instance\"})",
+          "expr": "max by (backup_type, incremental_level, device_type) (last_over_time(oracle_rman_backup_age_seconds{instance=\"$instance\"}[2h]))",
           "format": "table",
           "instant": true,
           "refId": "A"
@@ -3603,7 +3603,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (backup_type, incremental_level, device_type) (oracle_rman_backup_duration_seconds{instance=\"$instance\"})",
+          "expr": "max by (backup_type, incremental_level, device_type) (last_over_time(oracle_rman_backup_duration_seconds{instance=\"$instance\"}[2h]))",
           "format": "table",
           "instant": true,
           "refId": "B"
