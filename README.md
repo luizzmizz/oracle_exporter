@@ -26,8 +26,8 @@ Built with [godror](https://github.com/godror/godror) (ODPI-C) and the [Promethe
 cp config.yaml.example config.yaml
 # edit config.yaml with your targets
 
-make                          # builds /tmp/oracle_exporter_oel9
-scp /tmp/oracle_exporter_oel9 oracle-server:/opt/oracle_exporter/
+make                          # builds bin/oracle_exporter (override: make BINARY=/path/x)
+scp bin/oracle_exporter oracle-server:/opt/oracle_exporter/
 
 # on the target server:
 export ORACLE_HOME=/opt/instantclient
@@ -45,7 +45,7 @@ The binary is dynamically linked against glibc. Always build via Docker to targe
 make
 ```
 
-Output: `/tmp/oracle_exporter_oel9`
+Output: `bin/oracle_exporter` in the repo (gitignored); override with `make BINARY=/path/to/oracle_exporter`
 
 Prerequisites: Docker (the container handles Go, gcc, and ODPI-C).
 

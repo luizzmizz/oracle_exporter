@@ -1,9 +1,10 @@
-BINARY := /tmp/oracle_exporter_oel9
+BINARY ?= $(CURDIR)/bin/oracle_exporter
 IMAGE  := oracle-exporter-build
 
 .PHONY: build clean
 
 build:
+	mkdir -p $(dir $(BINARY))
 	docker build -f Dockerfile.build -t $(IMAGE) .
 	docker run --rm $(IMAGE) cat /build/oracle_exporter > $(BINARY)
 	chmod +x $(BINARY)
