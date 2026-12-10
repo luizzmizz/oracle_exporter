@@ -334,6 +334,57 @@ RMAN backup age and duration per job type, derived from `v$backup_set_details` +
 
 ---
 
+### `memory`
+
+SGA and PGA sizing, from `v$` views only (no AWR, no Diagnostics Pack; works on SE2). In a CDB everything is read from the root and covers the whole instance.
+
+| Metric | Type | Labels | Description |
+|---|---|---|---|
+| `oracle_sga_component_bytes` | Gauge | `inst_id`, `component` | Current size per SGA component (`gv$sga_dynamic_components`) |
+| `oracle_sga_component_resize_ops_total` | Counter | `inst_id`, `component` | Resize operations since startup |
+| `oracle_memory_parameter_bytes` | Gauge | `inst_id`, `parameter` | `sga_target`, `sga_max_size`, `pga_aggregate_target`, `pga_aggregate_limit`, `memory_target`, `memory_max_target` (0 = not set) |
+| `oracle_pga_bytes` | Gauge | `inst_id`, `stat` | `allocated`, `inuse`, `freeable`, `max_allocated` (high-water mark since startup), from `gv$pgastat` |
+| `oracle_pga_over_allocation_total` | Counter | `inst_id` | Times PGA exceeded `pga_aggregate_target` since startup; any increase means the target is too small |
+| `oracle_sga_target_advice_size_bytes` | Gauge | `inst_id`, `size_factor` | SGA size the advisor evaluated |
+| `oracle_sga_target_advice_db_time_factor` | Gauge | `inst_id`, `size_factor` | Estimated DB time relative to today (1 = no change) |
+| `oracle_sga_target_advice_physical_reads` | Gauge | `inst_id`, `size_factor` | Estimated physical reads |
+| `oracle_pga_target_advice_size_bytes` | Gauge | `inst_id`, `size_factor` | PGA target the advisor evaluated |
+| `oracle_pga_target_advice_cache_hit_percent` | Gauge | `inst_id`, `size_factor` | Estimated PGA cache hit % |
+| `oracle_pga_target_advice_overalloc_count` | Gauge | `inst_id`, `size_factor` | Estimated over-allocations (> 0 = too small) |
+
+CDB targets also get a per-container view. Memory belongs to the instance, so the metrics above are the whole CDB (right for sizing); these show who uses it:
+
+| Metric | Type | Labels | Description |
+|---|---|---|---|
+| `oracle_pdb_memory_bytes` | Gauge | `inst_id`, `pdb`, `area` | SGA use per container, last minute, `area` = `sga`, `buffer_cache`, `shared_pool` (`gv$rsrcpdbmetric`; empty without an active CDB resource plan, `DEFAULT_CDB_PLAN` counts) |
+| `oracle_pdb_session_pga_bytes` | Gauge | `inst_id`, `pdb` | `session pga memory` summed per container; `pdb=""` = background processes and sessions not in a PDB. The sum over all `pdb` tracks `oracle_pga_bytes{stat="inuse"}` |
+| `oracle_pdb_memory_parameter_bytes` | Gauge | `inst_id`, `pdb`, `parameter` | Memory parameters set at PDB level (12.2+: `sga_target`, `sga_min_size`, `db_cache_size`, `shared_pool_size`, `pga_aggregate_target`, `pga_aggregate_limit`); only non-zero values, so no series when no PDB has a cap |
+
+`gv$rsrcpdbmetric` also has a `pga_bytes` column; it is not used because it reported a few MB per PDB against hundreds allocated (19c, DEVA).
+
+The advisor views (`gv$sga_target_advice`, `gv$pga_target_advice`) change slowly, so they are queried at most every 15 minutes and served from cache in between. `gv$sga_target_advice` is empty when `sga_target = 0` (manual SGA or AMM).
+
+Can the SGA shrink? Read `oracle_sga_target_advice_db_time_factor` across `size_factor`: if it stays at ~1 down to `0.5`, half the SGA costs no DB time.
+
+---
+
+### `resource_limit`
+
+| Metric | Type | Labels | Description |
+|---|---|---|---|
+| `oracle_resource_current_utilization` | Gauge | `inst_id`, `resource` | Current utilisation |
+| `oracle_resource_max_utilization` | Gauge | `inst_id`, `resource` | Highest utilisation since startup |
+| `oracle_resource_limit` | Gauge | `inst_id`, `resource` | Limit; no series when `UNLIMITED` |
+
+Source: `gv$resource_limit` (~20 resources per instance; trim with `include`/`exclude` on the resource name). `sessions` and `processes` count every session/process, background included, which is what the limit applies to. Usage %:
+
+```promql
+oracle_resource_current_utilization{resource=~"sessions|processes"}
+  / oracle_resource_limit * 100
+```
+
+---
+
 ### Scrape self-metrics
 
 Emitted automatically for every collector, every scrape:

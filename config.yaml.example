@@ -14,7 +14,7 @@ scrape_timeout: 30s
 #                            (applied after include)
 #
 # include/exclude only apply to high-cardinality collectors:
-#   sysstat, syswaitclass, systimemodel, event
+#   sysstat, syswaitclass, systimemodel, event, resource_limit
 # ---------------------------------------------------------------------------
 collectors:
   tablespace:
@@ -85,6 +85,16 @@ collectors:
 
   sanity:
     enabled: true     # detects datafiles sized beyond their maxsize (autoextend risk)
+
+  memory:
+    enabled: true     # SGA/PGA sizes, memory parameters, SGA/PGA advisors (advisors cached 15m)
+
+  resource_limit:
+    enabled: true     # gv$resource_limit: sessions/processes usage vs limit
+    # include/exclude match resource_name. Uncomment to keep only the two that matter:
+    # include:
+    #   - "^sessions$"
+    #   - "^processes$"
 
 
 # ---------------------------------------------------------------------------

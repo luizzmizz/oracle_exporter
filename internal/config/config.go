@@ -81,6 +81,8 @@ type CollectorOverrides struct {
 	Dataguard         *CollectorOverride `yaml:"dataguard"`
 	Sanity            *CollectorOverride `yaml:"sanity"`
 	Rman              *CollectorOverride `yaml:"rman"`
+	Memory            *CollectorOverride `yaml:"memory"`
+	ResourceLimit     *CollectorOverride `yaml:"resource_limit"`
 }
 
 // Apply merges per-target overrides on top of the global CollectorSet.
@@ -115,6 +117,8 @@ func (o CollectorOverrides) Apply(base CollectorSet) CollectorSet {
 		Dataguard:         apply(o.Dataguard, base.Dataguard),
 		Sanity:            apply(o.Sanity, base.Sanity),
 		Rman:              apply(o.Rman, base.Rman),
+		Memory:            apply(o.Memory, base.Memory),
+		ResourceLimit:     apply(o.ResourceLimit, base.ResourceLimit),
 	}
 }
 
@@ -159,6 +163,8 @@ type CollectorSet struct {
 	Dataguard         CollectorConfig `yaml:"dataguard"`
 	Sanity            CollectorConfig `yaml:"sanity"`
 	Rman              CollectorConfig `yaml:"rman"`
+	Memory            CollectorConfig `yaml:"memory"`
+	ResourceLimit     CollectorConfig `yaml:"resource_limit"`
 }
 
 type CollectorConfig struct {

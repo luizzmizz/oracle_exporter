@@ -134,5 +134,15 @@ func Build(cfg config.CollectorSet, meta target.Meta) ([]Collector, error) {
 	if cfg.Rman.IsEnabled() {
 		collectors = append(collectors, &RmanCollector{isCDB: meta.IsCDB})
 	}
+	if cfg.Memory.IsEnabled() {
+		collectors = append(collectors, &MemoryCollector{isCDB: meta.IsCDB})
+	}
+	if cfg.ResourceLimit.IsEnabled() {
+		f, err := NewFilter(cfg.ResourceLimit.Include, cfg.ResourceLimit.Exclude)
+		if err != nil {
+			return nil, fmt.Errorf("resource_limit filter: %w", err)
+		}
+		collectors = append(collectors, &ResourceLimitCollector{filter: f})
+	}
 	return collectors, nil
 }
