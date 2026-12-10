@@ -19,183 +19,8 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "id": null,
-  "links": [],
-  "refresh": "1m",
-  "schemaVersion": 38,
-  "tags": [
-    "oracle",
-    "database"
-  ],
-  "time": {
-    "from": "now-1h",
-    "to": "now"
-  },
-  "timepicker": {},
-  "timezone": "browser",
-  "title": "Oracle Exporter",
-  "uid": "oracle-exporter",
-  "version": 1,
-  "templating": {
-    "list": [
-      {
-        "current": {},
-        "hide": 0,
-        "includeAll": false,
-        "label": "Datasource",
-        "multi": false,
-        "name": "datasource",
-        "options": [],
-        "query": "prometheus",
-        "refresh": 1,
-        "type": "datasource"
-      },
-      {
-        "allValue": ".*",
-        "current": {
-          "selected": true,
-          "text": "All",
-          "value": "$__all"
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(oracle_scrape_collector_success, site)",
-        "hide": 0,
-        "includeAll": true,
-        "label": "Site",
-        "multi": false,
-        "name": "site",
-        "options": [],
-        "query": {
-          "query": "label_values(oracle_scrape_collector_success, site)",
-          "refId": "StandardVariableQuery"
-        },
-        "refresh": 2,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": {},
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(oracle_scrape_collector_success, environment)",
-        "hide": 0,
-        "includeAll": true,
-        "allValue": ".*",
-        "label": "Environment",
-        "multi": false,
-        "name": "env",
-        "options": [],
-        "query": {
-          "query": "label_values(oracle_scrape_collector_success, environment)",
-          "refId": "StandardVariableQuery"
-        },
-        "refresh": 2,
-        "regex": "",
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": {},
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(oracle_scrape_collector_success{site=~\"$site\", environment=~\"$env\"}, instance)",
-        "hide": 0,
-        "includeAll": false,
-        "label": "Database",
-        "multi": false,
-        "name": "instance",
-        "options": [],
-        "query": {
-          "query": "label_values(oracle_scrape_collector_success{site=~\"$site\", environment=~\"$env\"}, instance)",
-          "refId": "StandardVariableQuery"
-        },
-        "refresh": 2,
-        "regex": "",
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "allValue": ".*",
-        "current": {
-          "selected": true,
-          "text": "All",
-          "value": "$__all"
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(oracle_session_count{instance=\"$instance\"}, inst_id)",
-        "hide": 0,
-        "includeAll": true,
-        "label": "Instance ID",
-        "multi": false,
-        "name": "inst_id",
-        "options": [],
-        "query": {
-          "query": "label_values(oracle_session_count{instance=\"$instance\"}, inst_id)",
-          "refId": "StandardVariableQuery"
-        },
-        "refresh": 2,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "allValue": ".*",
-        "current": {
-          "selected": true,
-          "text": "All",
-          "value": "$__all"
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(oracle_tablespace_used_bytes{instance=\"$instance\"}, pdb)",
-        "hide": 0,
-        "includeAll": true,
-        "label": "PDB",
-        "multi": false,
-        "name": "pdb",
-        "options": [],
-        "query": {
-          "query": "label_values(oracle_tablespace_used_bytes{instance=\"$instance\"}, pdb)",
-          "refId": "StandardVariableQuery"
-        },
-        "refresh": 2,
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "current": {},
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(oracle_instance_uptime_seconds{instance=\"$instance\"}, asm_target)",
-        "hide": 2,
-        "includeAll": false,
-        "label": "ASM Instance",
-        "multi": false,
-        "name": "asm_instance",
-        "options": [],
-        "query": {
-          "query": "label_values(oracle_instance_uptime_seconds{instance=\"$instance\"}, asm_target)",
-          "refId": "StandardVariableQuery"
-        },
-        "refresh": 2,
-        "sort": 0,
-        "type": "query"
-      }
-    ]
-  },
+  "id": 4266278128201728,
+  "liveNow": false,
   "panels": [
     {
       "collapsed": false,
@@ -205,7 +30,7 @@
         "x": 0,
         "y": 0
       },
-      "id": 1,
+      "id": 39,
       "title": "Overview",
       "type": "row"
     },
@@ -219,13 +44,12 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "red",
-                "value": null
+                "value": 0
               },
               {
                 "color": "yellow",
@@ -238,8 +62,7 @@
             ]
           },
           "unit": "s"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
@@ -253,6 +76,7 @@
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
+        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -260,8 +84,11 @@
           "fields": "",
           "values": false
         },
-        "textMode": "auto"
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
       },
+      "pluginVersion": "13.1.0-24485707904",
       "targets": [
         {
           "datasource": {
@@ -286,13 +113,12 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
-                "value": null
+                "value": 0
               },
               {
                 "color": "yellow",
@@ -305,8 +131,7 @@
             ]
           },
           "unit": "short"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
@@ -320,6 +145,7 @@
         "graphMode": "area",
         "justifyMode": "center",
         "orientation": "auto",
+        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -327,8 +153,11 @@
           "fields": "",
           "values": false
         },
-        "textMode": "auto"
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
       },
+      "pluginVersion": "13.1.0-24485707904",
       "targets": [
         {
           "datasource": {
@@ -349,7 +178,31 @@
         "uid": "${datasource}"
       },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -376,10 +229,6 @@
                     "type": "value"
                   }
                 ]
-              },
-              {
-                "id": "custom.displayMode",
-                "value": "color-background"
               },
               {
                 "id": "custom.width",
@@ -430,14 +279,6 @@
       "id": 4,
       "options": {
         "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
         "showHeader": true,
         "sortBy": [
           {
@@ -446,6 +287,7 @@
           }
         ]
       },
+      "pluginVersion": "13.1.0-24485707904",
       "targets": [
         {
           "datasource": {
@@ -493,9 +335,9 @@
               "site 1": true
             },
             "renameByName": {
-              "collector": "Collector",
               "Value #A": "Status",
-              "Value #B": "Duration"
+              "Value #B": "Duration",
+              "collector": "Collector"
             }
           }
         }
@@ -508,7 +350,31 @@
         "uid": "${datasource}"
       },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -602,10 +468,6 @@
                     "type": "value"
                   }
                 ]
-              },
-              {
-                "id": "custom.displayMode",
-                "value": "color-background"
               }
             ]
           },
@@ -652,16 +514,9 @@
       "id": 32,
       "options": {
         "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
         "showHeader": true
       },
+      "pluginVersion": "13.1.0-24485707904",
       "targets": [
         {
           "datasource": {
@@ -682,8 +537,8 @@
             "excludeByName": {
               "Time": true,
               "__name__": true,
-              "job": true,
-              "instance": true
+              "instance": true,
+              "job": true
             },
             "renameByName": {
               "Value": "Uptime"
@@ -699,7 +554,31 @@
         "uid": "${datasource}"
       },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -744,10 +623,6 @@
                     "type": "value"
                   }
                 ]
-              },
-              {
-                "id": "custom.displayMode",
-                "value": "color-background"
               }
             ]
           },
@@ -778,16 +653,9 @@
       "id": 33,
       "options": {
         "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
         "showHeader": true
       },
+      "pluginVersion": "13.1.0-24485707904",
       "targets": [
         {
           "datasource": {
@@ -807,10 +675,10 @@
           "options": {
             "excludeByName": {
               "Time": true,
+              "Value": true,
               "__name__": true,
-              "job": true,
               "instance": true,
-              "Value": true
+              "job": true
             },
             "renameByName": {}
           }
@@ -824,7 +692,31 @@
         "uid": "${datasource}"
       },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -934,10 +826,6 @@
                     "type": "value"
                   }
                 ]
-              },
-              {
-                "id": "custom.displayMode",
-                "value": "color-background"
               }
             ]
           }
@@ -952,14 +840,6 @@
       "id": 34,
       "options": {
         "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
         "showHeader": true,
         "sortBy": [
           {
@@ -968,6 +848,7 @@
           }
         ]
       },
+      "pluginVersion": "13.1.0-24485707904",
       "targets": [
         {
           "datasource": {
@@ -987,28 +868,16 @@
           "options": {
             "excludeByName": {
               "Time": true,
+              "Value": true,
               "__name__": true,
-              "job": true,
               "instance": true,
-              "Value": true
+              "job": true
             },
             "renameByName": {}
           }
         }
       ],
       "type": "table"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 14
-      },
-      "id": 5,
-      "title": "Tablespace & ASM",
-      "type": "row"
     },
     {
       "datasource": {
@@ -1020,12 +889,25 @@
           "color": {
             "mode": "thresholds"
           },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "max": 100,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
-                "value": null
+                "value": 0
               },
               {
                 "color": "yellow",
@@ -1037,9 +919,7 @@
               }
             ]
           },
-          "unit": "percent",
-          "min": 0,
-          "max": 100
+          "unit": "percent"
         },
         "overrides": [
           {
@@ -1051,8 +931,8 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "gradient",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               },
@@ -1085,7 +965,7 @@
                   "steps": [
                     {
                       "color": "red",
-                      "value": null
+                      "value": 0
                     },
                     {
                       "color": "yellow",
@@ -1109,8 +989,8 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "gradient",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               },
@@ -1143,7 +1023,7 @@
                   "steps": [
                     {
                       "color": "green",
-                      "value": null
+                      "value": 0
                     },
                     {
                       "color": "yellow",
@@ -1167,8 +1047,8 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "gradient",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               },
@@ -1201,7 +1081,7 @@
                   "steps": [
                     {
                       "color": "green",
-                      "value": null
+                      "value": 0
                     },
                     {
                       "color": "yellow",
@@ -1252,8 +1132,8 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-background",
-                  "mode": "solid"
+                  "mode": "solid",
+                  "type": "color-background"
                 }
               },
               {
@@ -1263,34 +1143,38 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
+                  "fixedColor": "green",
+                  "mode": "fixed"
                 }
               },
               {
                 "id": "mappings",
                 "value": [
                   {
-                    "type": "value",
                     "options": {
-                      "ONLINE": {
-                        "text": "ONLINE",
-                        "color": "green",
-                        "index": 0
-                      },
                       "OFFLINE": {
-                        "text": "OFFLINE",
                         "color": "red",
-                        "index": 1
+                        "index": 1,
+                        "text": "OFFLINE"
+                      },
+                      "ONLINE": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "ONLINE"
                       },
                       "READ ONLY": {
-                        "text": "READ ONLY",
                         "color": "blue",
-                        "index": 2
+                        "index": 2,
+                        "text": "READ ONLY"
                       }
-                    }
+                    },
+                    "type": "value"
                   }
                 ]
+              },
+              {
+                "id": "filterable",
+                "value": null
               }
             ]
           },
@@ -1303,49 +1187,109 @@
               {
                 "id": "custom.width",
                 "value": 100
+              },
+              {
+                "id": "filterable",
+                "value": null
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "PDB:Tablespace"
+              "options": "PDB"
             },
             "properties": [
               {
                 "id": "custom.align",
                 "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "filterable",
+                "value": null
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tablespace"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": false,
+                    "title": "Show history for this tablespace (scoped to this panel only)",
+                    "url": "${__url.path}?var-sel_pdb=${__data.fields[\"PDB\"]}&var-sel_tablespace=${__value.text}"
+                  }
+                ]
+              },
+              {
+                "id": "filterable",
+                "value": null
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Fresh"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "unit",
+                "value": "m"
               }
             ]
           }
         ]
       },
       "gridPos": {
-        "h": 12,
+        "h": 23,
         "w": 16,
         "x": 0,
         "y": 15
       },
       "id": 6,
       "options": {
-        "footer": {
-          "show": false
-        },
+        "cellHeight": "sm",
         "showHeader": true,
-        "sortBy": [
-          {
-            "displayName": "Used %",
-            "desc": true
-          }
-        ]
+        "sortBy": []
       },
+      "pluginVersion": "13.1.0-24485707904",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "label_join(max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_free_bytes{instance=\"$instance\",pdb=~\"$pdb\"}) / max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"}) * 100, \"ts_label\", \":\", \"pdb\", \"tablespace\")",
+          "expr": "max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_free_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range])) / max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range])) * 100",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1356,7 +1300,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "label_join(max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_used_bytes{instance=\"$instance\",pdb=~\"$pdb\"}) / max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"}) * 100, \"ts_label\", \":\", \"pdb\", \"tablespace\")",
+          "expr": "max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_used_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range])) / max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range])) * 100",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1367,7 +1311,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "label_join(max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_allocated_bytes{instance=\"$instance\",pdb=~\"$pdb\"}) / max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"}) * 100, \"ts_label\", \":\", \"pdb\", \"tablespace\")",
+          "expr": "max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_allocated_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range])) / max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range])) * 100",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1378,7 +1322,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "label_join(max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_used_bytes{instance=\"$instance\",pdb=~\"$pdb\"}), \"ts_label\", \":\", \"pdb\", \"tablespace\")",
+          "expr": "max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_used_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1389,7 +1333,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "label_join(max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_free_bytes{instance=\"$instance\",pdb=~\"$pdb\"}), \"ts_label\", \":\", \"pdb\", \"tablespace\")",
+          "expr": "max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_free_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1400,7 +1344,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "label_join(max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"}), \"ts_label\", \":\", \"pdb\", \"tablespace\")",
+          "expr": "max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -1411,125 +1355,87 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "label_join(max by (instance, pdb, tablespace, contents, status) (oracle_tablespace_allocated_bytes{instance=\"$instance\",pdb=~\"$pdb\"}), \"ts_label\", \":\", \"pdb\", \"tablespace\")",
+          "expr": "max by (instance, pdb, tablespace, contents, status) (last_over_time(oracle_tablespace_allocated_bytes{instance=\"$instance\",pdb=~\"$pdb\"}[$__range]))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
           "refId": "G"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(time() - max by (instance, pdb, tablespace, contents, status) (max_over_time(timestamp(oracle_tablespace_total_bytes{instance=\"$instance\",pdb=~\"$pdb\"})[$__range:]))) / 60",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "Fresh (m)",
+          "refId": "H"
         }
       ],
       "title": "Tablespace Usage %",
       "transformations": [
         {
-          "id": "joinByField",
-          "options": {
-            "byField": "ts_label",
-            "mode": "outer"
-          }
+          "id": "merge",
+          "options": {}
         },
         {
           "id": "organize",
           "options": {
             "excludeByName": {
               "Time": true,
-              "Time 1": true,
-              "Time 2": true,
-              "Time 3": true,
-              "Time 4": true,
-              "Time 5": true,
-              "Time 6": true,
-              "Time 7": true,
               "__name__": true,
-              "__name__ 1": true,
-              "__name__ 2": true,
-              "__name__ 3": true,
-              "__name__ 4": true,
-              "__name__ 5": true,
-              "__name__ 6": true,
-              "__name__ 7": true,
-              "job": true,
-              "job 1": true,
-              "job 2": true,
-              "job 3": true,
-              "job 4": true,
-              "job 5": true,
-              "job 6": true,
-              "job 7": true,
               "instance": true,
-              "instance 1": true,
-              "instance 2": true,
-              "instance 3": true,
-              "instance 4": true,
-              "instance 5": true,
-              "instance 6": true,
-              "instance 7": true,
-              "site": true,
-              "site 1": true,
-              "site 2": true,
-              "site 3": true,
-              "site 4": true,
-              "site 5": true,
-              "site 6": true,
-              "site 7": true,
-              "pdb": true,
-              "pdb 1": true,
-              "pdb 2": true,
-              "pdb 3": true,
-              "pdb 4": true,
-              "pdb 5": true,
-              "pdb 6": true,
-              "pdb 7": true,
-              "tablespace": true,
-              "tablespace 1": true,
-              "tablespace 2": true,
-              "tablespace 3": true,
-              "tablespace 4": true,
-              "tablespace 5": true,
-              "tablespace 6": true,
-              "tablespace 7": true,
-              "contents 2": true,
-              "contents 3": true,
-              "contents 4": true,
-              "contents 5": true,
-              "contents 6": true,
-              "contents 7": true,
-              "status 2": true,
-              "status 3": true,
-              "status 4": true,
-              "status 5": true,
-              "status 6": true,
-              "status 7": true
+              "job": true,
+              "site": true
+            },
+            "includeByName": {},
+            "indexByName": {
+              "Fresh": 6,
+              "Time": 0,
+              "Value #A": 7,
+              "Value #B": 8,
+              "Value #C": 9,
+              "Value #D": 10,
+              "Value #E": 11,
+              "Value #F": 12,
+              "Value #G": 13,
+              "contents": 4,
+              "instance": 1,
+              "pdb": 2,
+              "status": 5,
+              "tablespace": 3
             },
             "renameByName": {
-              "ts_label": "PDB:Tablespace",
-              "contents": "Type",
-              "contents 1": "Type",
-              "status": "Status",
-              "status 1": "Status",
               "Value #A": "Free %",
               "Value #B": "Used %",
               "Value #C": "Allocated %",
               "Value #D": "Used",
               "Value #E": "Free",
               "Value #F": "Total",
-              "Value #G": "Allocated"
-            },
-            "indexByName": {
-              "PDB:Tablespace": 0,
-              "Type": 1,
-              "Status": 2,
-              "Free": 3,
-              "Free %": 4,
-              "Used": 5,
-              "Used %": 6,
-              "Allocated": 7,
-              "Allocated %": 8,
-              "Total": 9
+              "Value #G": "Allocated",
+              "Value #H": "Fresh",
+              "contents": "Type",
+              "pdb": "PDB",
+              "status": "Status",
+              "tablespace": "Tablespace"
             }
           }
         }
       ],
       "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 40,
+      "title": "Tablespace & ASM",
+      "type": "row"
     },
     {
       "datasource": {
@@ -1541,12 +1447,25 @@
           "color": {
             "mode": "thresholds"
           },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "max": 100,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
-                "value": null
+                "value": 0
               },
               {
                 "color": "yellow",
@@ -1558,9 +1477,7 @@
               }
             ]
           },
-          "unit": "percent",
-          "min": 0,
-          "max": 100
+          "unit": "percent"
         },
         "overrides": [
           {
@@ -1572,8 +1489,8 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "gradient",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               },
@@ -1606,7 +1523,7 @@
                   "steps": [
                     {
                       "color": "red",
-                      "value": null
+                      "value": 0
                     },
                     {
                       "color": "yellow",
@@ -1630,8 +1547,8 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "gauge",
                   "mode": "gradient",
+                  "type": "gauge",
                   "valueDisplayMode": "text"
                 }
               },
@@ -1664,7 +1581,7 @@
                   "steps": [
                     {
                       "color": "green",
-                      "value": null
+                      "value": 0
                     },
                     {
                       "color": "yellow",
@@ -1736,7 +1653,7 @@
                   "steps": [
                     {
                       "color": "green",
-                      "value": null
+                      "value": 0
                     },
                     {
                       "color": "red",
@@ -1748,8 +1665,8 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-background",
-                  "mode": "solid"
+                  "mode": "solid",
+                  "type": "color-background"
                 }
               }
             ]
@@ -1777,7 +1694,7 @@
                   "steps": [
                     {
                       "color": "green",
-                      "value": null
+                      "value": 0
                     }
                   ]
                 }
@@ -1786,27 +1703,27 @@
                 "id": "mappings",
                 "value": [
                   {
-                    "type": "value",
                     "options": {
                       "CONNECTED": {
-                        "text": "CONNECTED",
                         "color": "green",
-                        "index": 0
+                        "index": 0,
+                        "text": "CONNECTED"
                       },
                       "DISMOUNTED": {
-                        "text": "DISMOUNTED",
                         "color": "red",
-                        "index": 1
+                        "index": 1,
+                        "text": "DISMOUNTED"
                       }
-                    }
+                    },
+                    "type": "value"
                   }
                 ]
               },
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-background",
-                  "mode": "solid"
+                  "mode": "solid",
+                  "type": "color-background"
                 }
               }
             ]
@@ -1838,24 +1755,23 @@
         ]
       },
       "gridPos": {
-        "h": 12,
+        "h": 5,
         "w": 8,
         "x": 16,
         "y": 15
       },
       "id": 8,
       "options": {
-        "footer": {
-          "show": false
-        },
+        "cellHeight": "sm",
         "showHeader": true,
         "sortBy": [
           {
-            "displayName": "Used %",
-            "desc": true
+            "desc": true,
+            "displayName": "Used %"
           }
         ]
       },
+      "pluginVersion": "13.1.0-24485707904",
       "targets": [
         {
           "datasource": {
@@ -1951,27 +1867,6 @@
               "__name__ 4": true,
               "__name__ 5": true,
               "__name__ 6": true,
-              "job": true,
-              "job 1": true,
-              "job 2": true,
-              "job 3": true,
-              "job 4": true,
-              "job 5": true,
-              "job 6": true,
-              "instance": true,
-              "instance 1": true,
-              "instance 2": true,
-              "instance 3": true,
-              "instance 4": true,
-              "instance 5": true,
-              "instance 6": true,
-              "site": true,
-              "site 1": true,
-              "site 2": true,
-              "site 3": true,
-              "site 4": true,
-              "site 5": true,
-              "site 6": true,
               "environment": true,
               "environment 1": true,
               "environment 2": true,
@@ -1979,40 +1874,61 @@
               "environment 4": true,
               "environment 5": true,
               "environment 6": true,
-              "type 2": true,
-              "type 3": true,
-              "type 4": true,
-              "type 5": true,
-              "type 6": true,
+              "instance": true,
+              "instance 1": true,
+              "instance 2": true,
+              "instance 3": true,
+              "instance 4": true,
+              "instance 5": true,
+              "instance 6": true,
+              "job": true,
+              "job 1": true,
+              "job 2": true,
+              "job 3": true,
+              "job 4": true,
+              "job 5": true,
+              "job 6": true,
+              "site": true,
+              "site 1": true,
+              "site 2": true,
+              "site 3": true,
+              "site 4": true,
+              "site 5": true,
+              "site 6": true,
               "state 2": true,
               "state 3": true,
               "state 4": true,
               "state 5": true,
-              "state 6": true
+              "state 6": true,
+              "type 2": true,
+              "type 3": true,
+              "type 4": true,
+              "type 5": true,
+              "type 6": true
+            },
+            "indexByName": {
+              "Diskgroup": 0,
+              "Free": 4,
+              "Free %": 5,
+              "Offline": 3,
+              "State": 2,
+              "Total": 8,
+              "Type": 1,
+              "Used": 6,
+              "Used %": 7
             },
             "renameByName": {
-              "diskgroup": "Diskgroup",
-              "type": "Type",
-              "type 1": "Type",
-              "state": "State",
-              "state 1": "State",
               "Value #A": "Free %",
               "Value #B": "Used %",
               "Value #C": "Used",
               "Value #D": "Free",
               "Value #E": "Total",
-              "Value #F": "Offline"
-            },
-            "indexByName": {
-              "Diskgroup": 0,
-              "Type": 1,
-              "State": 2,
-              "Offline": 3,
-              "Free": 4,
-              "Free %": 5,
-              "Used": 6,
-              "Used %": 7,
-              "Total": 8
+              "Value #F": "Offline",
+              "diskgroup": "Diskgroup",
+              "state": "State",
+              "state 1": "State",
+              "type": "Type",
+              "type 1": "Type"
             }
           }
         }
@@ -2020,14 +1936,327 @@
       "type": "table"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Click a Tablespace cell in the table above (not the ad-hoc filter buttons \u2014 those affect the whole dashboard). Empty until something's been clicked.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Usage %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byNames",
+              "options": {
+                "names": [
+                  "Used",
+                  "Total"
+                ]
+              }
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 20
+      },
+      "id": 38,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.0-24485707904",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "oracle_tablespace_used_bytes{instance=\"$instance\",pdb=\"$sel_pdb\",tablespace=\"$sel_tablespace\"} / oracle_tablespace_total_bytes{instance=\"$instance\",pdb=\"$sel_pdb\",tablespace=\"$sel_tablespace\"} * 100",
+          "legendFormat": "Usage %",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "oracle_tablespace_used_bytes{instance=\"$instance\",pdb=\"$sel_pdb\",tablespace=\"$sel_tablespace\"}",
+          "legendFormat": "Used",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "oracle_tablespace_total_bytes{instance=\"$instance\",pdb=\"$sel_pdb\",tablespace=\"$sel_tablespace\"}",
+          "legendFormat": "Total",
+          "refId": "C"
+        }
+      ],
+      "title": "Tablespace History \u2014 $sel_pdb $sel_tablespace",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Click a Tablespace cell in the table above (not the ad-hoc filter buttons \u2014 those affect the whole dashboard). Empty until something's been clicked.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byNames",
+              "options": {
+                "names": [
+                  "Read Bytes/s",
+                  "Write Bytes/s"
+                ]
+              }
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 29
+      },
+      "id": 49,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.0-24485707904",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (pdb, tablespace) (rate(oracle_tablespace_io_reads_total{instance=\"$instance\",pdb=\"$sel_pdb\",tablespace=\"$sel_tablespace\"}[5m]))",
+          "legendFormat": "Reads/s",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (pdb, tablespace) (rate(oracle_tablespace_io_writes_total{instance=\"$instance\",pdb=\"$sel_pdb\",tablespace=\"$sel_tablespace\"}[5m]))",
+          "legendFormat": "Writes/s",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (pdb, tablespace) (rate(oracle_tablespace_io_read_bytes_total{instance=\"$instance\",pdb=\"$sel_pdb\",tablespace=\"$sel_tablespace\"}[5m]))",
+          "legendFormat": "Read Bytes/s",
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (pdb, tablespace) (rate(oracle_tablespace_io_write_bytes_total{instance=\"$instance\",pdb=\"$sel_pdb\",tablespace=\"$sel_tablespace\"}[5m]))",
+          "legendFormat": "Write Bytes/s",
+          "refId": "D"
+        }
+      ],
+      "title": "Tablespace IO History \u2014 $sel_pdb $sel_tablespace",
+      "type": "timeseries"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 38
       },
-      "id": 10,
+      "id": 41,
       "title": "Sessions",
       "type": "row"
     },
@@ -2071,7 +2300,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2082,14 +2310,13 @@
             ]
           },
           "unit": "short"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 28
+        "y": 39
       },
       "id": 11,
       "options": {
@@ -2107,6 +2334,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2161,7 +2389,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2172,14 +2399,13 @@
             ]
           },
           "unit": "short"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 28
+        "y": 39
       },
       "id": 12,
       "options": {
@@ -2197,6 +2423,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2217,9 +2444,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 36
+        "y": 47
       },
-      "id": 13,
+      "id": 42,
       "title": "Activity",
       "type": "row"
     },
@@ -2263,7 +2490,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2274,14 +2500,13 @@
             ]
           },
           "unit": "iops"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 37
+        "y": 48
       },
       "id": 14,
       "options": {
@@ -2299,6 +2524,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2362,7 +2588,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2373,14 +2598,13 @@
             ]
           },
           "unit": "ops"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 37
+        "y": 48
       },
       "id": 15,
       "options": {
@@ -2398,6 +2622,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2445,9 +2670,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 56
       },
-      "id": 16,
+      "id": 43,
       "title": "Wait Classes",
       "type": "row"
     },
@@ -2491,7 +2716,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2502,14 +2726,13 @@
             ]
           },
           "unit": "s"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 57
       },
       "id": 17,
       "options": {
@@ -2527,6 +2750,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2547,9 +2771,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 54
+        "y": 65
       },
-      "id": 18,
+      "id": 44,
       "title": "Time Model",
       "type": "row"
     },
@@ -2593,7 +2817,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2604,14 +2827,13 @@
             ]
           },
           "unit": "s"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 55
+        "y": 66
       },
       "id": 19,
       "options": {
@@ -2629,6 +2851,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2649,9 +2872,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 63
+        "y": 74
       },
-      "id": 20,
+      "id": 45,
       "title": "Top Wait Events",
       "type": "row"
     },
@@ -2695,7 +2918,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2706,14 +2928,13 @@
             ]
           },
           "unit": "s"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 14,
         "x": 0,
-        "y": 64
+        "y": 75
       },
       "id": 21,
       "options": {
@@ -2731,6 +2952,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2785,7 +3007,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2796,14 +3017,13 @@
             ]
           },
           "unit": "short"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 10,
         "x": 14,
-        "y": 64
+        "y": 75
       },
       "id": 22,
       "options": {
@@ -2821,6 +3041,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2841,9 +3062,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 72
+        "y": 83
       },
-      "id": 23,
+      "id": 46,
       "title": "Recovery",
       "type": "row"
     },
@@ -2887,7 +3108,6 @@
               "mode": "off"
             }
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2898,14 +3118,13 @@
             ]
           },
           "unit": "bytes"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 9,
         "w": 13,
         "x": 0,
-        "y": 73
+        "y": 84
       },
       "id": 35,
       "options": {
@@ -2922,6 +3141,7 @@
           "sort": "desc"
         }
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -2964,7 +3184,6 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
           "max": 100,
           "min": 0,
           "thresholds": {
@@ -2985,14 +3204,13 @@
             ]
           },
           "unit": "percent"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 13,
-        "y": 73
+        "y": 84
       },
       "id": 24,
       "options": {
@@ -3007,6 +3225,7 @@
         "showThresholdLabels": false,
         "showThresholdMarkers": true
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -3027,11 +3246,209 @@
         "uid": "${datasource}"
       },
       "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "backup_type"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Type"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "incremental_level"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Level"
+              },
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "device_type"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Device"
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Age"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-background"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green"
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 86400
+                    },
+                    {
+                      "color": "red",
+                      "value": 259200
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Duration"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 7,
+        "x": 17,
+        "y": 84
+      },
+      "id": 37,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Age"
+          }
+        ]
+      },
+      "pluginVersion": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (backup_type, incremental_level, device_type) (last_over_time(oracle_rman_backup_age_seconds{instance=\"$instance\"}[2h]))",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (backup_type, incremental_level, device_type) (last_over_time(oracle_rman_backup_duration_seconds{instance=\"$instance\"}[2h]))",
+          "format": "table",
+          "instant": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Backup Age & Duration",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Value #A": 3,
+              "Value #B": 4,
+              "backup_type": 0,
+              "device_type": 2,
+              "incremental_level": 1
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3042,14 +3459,13 @@
             ]
           },
           "unit": "bytes"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 13,
-        "y": 76
+        "y": 87
       },
       "id": 25,
       "options": {
@@ -3066,6 +3482,7 @@
         },
         "textMode": "auto"
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -3090,7 +3507,6 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3101,14 +3517,13 @@
             ]
           },
           "unit": "bytes"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 13,
-        "y": 79
+        "y": 90
       },
       "id": 26,
       "options": {
@@ -3125,6 +3540,7 @@
         },
         "textMode": "auto"
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -3145,9 +3561,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 82
+        "y": 93
       },
-      "id": 27,
+      "id": 47,
       "title": "Data Guard",
       "type": "row"
     },
@@ -3161,7 +3577,6 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3180,14 +3595,13 @@
             ]
           },
           "unit": "s"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 4,
         "w": 12,
         "x": 0,
-        "y": 83
+        "y": 94
       },
       "id": 28,
       "options": {
@@ -3204,6 +3618,7 @@
         },
         "textMode": "auto"
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -3228,7 +3643,6 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3247,14 +3661,13 @@
             ]
           },
           "unit": "s"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 4,
         "w": 12,
         "x": 12,
-        "y": 83
+        "y": 94
       },
       "id": 29,
       "options": {
@@ -3271,6 +3684,7 @@
         },
         "textMode": "auto"
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -3291,9 +3705,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 87
+        "y": 98
       },
-      "id": 30,
+      "id": 48,
       "title": "Sanity",
       "type": "row"
     },
@@ -3303,7 +3717,6 @@
         "uid": "${datasource}"
       },
       "fieldConfig": {
-        "defaults": {},
         "overrides": [
           {
             "matcher": {
@@ -3390,7 +3803,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 88
+        "y": 99
       },
       "id": 31,
       "options": {
@@ -3405,6 +3818,7 @@
         },
         "showHeader": true
       },
+      "pluginVersion": "",
       "targets": [
         {
           "datasource": {
@@ -3425,208 +3839,8 @@
             "excludeByName": {
               "Time": true,
               "__name__": true,
-              "job": true,
-              "instance": true
-            },
-            "renameByName": {}
-          }
-        }
-      ],
-      "type": "table"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "backup_type"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Type"
-              },
-              {
-                "id": "custom.width",
-                "value": 110
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "incremental_level"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Level"
-              },
-              {
-                "id": "custom.width",
-                "value": 60
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "device_type"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Device"
-              },
-              {
-                "id": "custom.width",
-                "value": 100
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Value #A"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Age"
-              },
-              {
-                "id": "unit",
-                "value": "s"
-              },
-              {
-                "id": "custom.width",
-                "value": 120
-              },
-              {
-                "id": "custom.displayMode",
-                "value": "color-background"
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "green",
-                      "value": null
-                    },
-                    {
-                      "color": "yellow",
-                      "value": 86400
-                    },
-                    {
-                      "color": "red",
-                      "value": 259200
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Value #B"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Duration"
-              },
-              {
-                "id": "unit",
-                "value": "s"
-              },
-              {
-                "id": "custom.width",
-                "value": 110
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 7,
-        "x": 17,
-        "y": 73
-      },
-      "id": 37,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
-        "showHeader": true,
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Age"
-          }
-        ]
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "max by (backup_type, incremental_level, device_type) (last_over_time(oracle_rman_backup_age_seconds{instance=\"$instance\"}[2h]))",
-          "format": "table",
-          "instant": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "max by (backup_type, incremental_level, device_type) (last_over_time(oracle_rman_backup_duration_seconds{instance=\"$instance\"}[2h]))",
-          "format": "table",
-          "instant": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Backup Age & Duration",
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "indexByName": {
-              "backup_type": 0,
-              "incremental_level": 1,
-              "device_type": 2,
-              "Value #A": 3,
-              "Value #B": 4
+              "instance": true,
+              "job": true
             },
             "renameByName": {}
           }
@@ -3634,5 +3848,276 @@
       ],
       "type": "table"
     }
-  ]
+  ],
+  "preload": false,
+  "refresh": "1m",
+  "schemaVersion": 42,
+  "tags": [
+    "oracle",
+    "database"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allowCustomValue": true,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Datasource",
+        "multi": false,
+        "name": "datasource",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(oracle_scrape_collector_success, site)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Site",
+        "multi": false,
+        "name": "site",
+        "options": [],
+        "query": {
+          "query": "label_values(oracle_scrape_collector_success, site)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(oracle_scrape_collector_success, environment)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Environment",
+        "multi": false,
+        "name": "env",
+        "options": [],
+        "query": {
+          "query": "label_values(oracle_scrape_collector_success, environment)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allowCustomValue": true,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(oracle_scrape_collector_success{site=~\"$site\", environment=~\"$env\"}, instance)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Database",
+        "multi": false,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "query": "label_values(oracle_scrape_collector_success{site=~\"$site\", environment=~\"$env\"}, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(oracle_session_count{instance=\"$instance\"}, inst_id)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Instance ID",
+        "multi": false,
+        "name": "inst_id",
+        "options": [],
+        "query": {
+          "query": "label_values(oracle_session_count{instance=\"$instance\"}, inst_id)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "allowCustomValue": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(oracle_tablespace_used_bytes{instance=\"$instance\"}, pdb)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "PDB",
+        "multi": false,
+        "name": "pdb",
+        "options": [],
+        "query": {
+          "query": "label_values(oracle_tablespace_used_bytes{instance=\"$instance\"}, pdb)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allowCustomValue": true,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(oracle_instance_uptime_seconds{instance=\"$instance\"}, asm_target)",
+        "hide": 2,
+        "includeAll": false,
+        "label": "ASM Instance",
+        "multi": false,
+        "name": "asm_instance",
+        "options": [],
+        "query": {
+          "query": "label_values(oracle_instance_uptime_seconds{instance=\"$instance\"}, asm_target)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 2,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "allowCustomValue": true,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "hide": 2,
+        "includeAll": false,
+        "label": "PDB (hidden)",
+        "multi": false,
+        "name": "sel_pdb",
+        "options": [],
+        "query": "label_values(oracle_tablespace_used_bytes{instance=\"$instance\",pdb=~\"$pdb\"}, pdb)",
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allowCustomValue": true,
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "hide": 2,
+        "includeAll": false,
+        "label": "Tablespace (hidden)",
+        "multi": false,
+        "name": "sel_tablespace",
+        "options": [],
+        "query": "label_values(oracle_tablespace_used_bytes{instance=\"$instance\",pdb=~\"$pdb\"}, tablespace)",
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Oracle Exporter",
+  "uid": "oracle-exporter",
+  "version": 73
 }
