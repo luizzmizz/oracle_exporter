@@ -96,7 +96,7 @@
             "uid": "${datasource}"
           },
           "expr": "max by (inst_id, instance_name, version, status) (oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"})",
-          "legendFormat": "{{instance_name}}:{{inst_id}}",
+          "legendFormat": "{{instance_name}}",
           "refId": "A"
         }
       ],
@@ -164,8 +164,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", status=\"active\"})",
-          "legendFormat": "{{inst_id}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", status=\"active\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", status=\"active\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", status=\"active\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", status=\"active\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "active{{who}}",
           "refId": "A"
         }
       ],
@@ -297,7 +297,8 @@
           "expr": "max by (instance, collector) (oracle_scrape_collector_success{instance=\"$instance\"})",
           "format": "table",
           "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": ""
         },
         {
           "datasource": {
@@ -307,7 +308,8 @@
           "expr": "max by (instance, collector) (oracle_scrape_collector_duration_seconds{instance=\"$instance\"})",
           "format": "table",
           "instant": true,
-          "refId": "B"
+          "refId": "B",
+          "legendFormat": ""
         }
       ],
       "title": "Collector Health",
@@ -526,7 +528,8 @@
           "expr": "max by (instance, inst_id, instance_name, version, status, is_cdb) (last_over_time(oracle_instance_info{instance=\"$instance\", inst_id=~\"$inst_id\"}[25h]))",
           "format": "table",
           "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": ""
         }
       ],
       "title": "Instance Info",
@@ -665,7 +668,8 @@
           "expr": "max by (instance, pdb, open_mode, restricted) (last_over_time(oracle_pdb_info{instance=\"$instance\"}[25h]))",
           "format": "table",
           "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": ""
         }
       ],
       "title": "PDBs",
@@ -858,7 +862,8 @@
           "expr": "max by (instance, patch_id, description, status, action, action_time) (last_over_time(oracle_sqlpatch_info{instance=\"$instance\"}[25h]))",
           "format": "table",
           "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": ""
         }
       ],
       "title": "Applied Patches",
@@ -2325,8 +2330,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100",
-          "legendFormat": "{{resource}} now \u00b7 inst {{inst_id}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{resource}}{{who}}",
           "refId": "A"
         },
         {
@@ -2334,8 +2339,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (inst_id, resource) (oracle_resource_max_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100",
-          "legendFormat": "{{resource}} peak since startup \u00b7 inst {{inst_id}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, resource) (oracle_resource_max_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, resource) (oracle_resource_max_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, resource) (oracle_resource_max_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, resource) (oracle_resource_max_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{resource}} peak{{who}}",
           "refId": "B"
         }
       ]
@@ -2420,8 +2425,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100",
-          "legendFormat": "{{resource}} \u00b7 inst {{inst_id}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{resource}}{{who}}",
           "refId": "A"
         }
       ]
@@ -2507,8 +2512,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, status, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"})",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{status}} {{type}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, status, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, status, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, status, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, status, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{status}} {{type}}{{who}}",
           "refId": "A"
         }
       ],
@@ -2596,8 +2601,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"})",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{type}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, type) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{type}}{{who}}",
           "refId": "A"
         }
       ],
@@ -2669,7 +2674,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^sga_target$"
+              "options": "^sga_target(:.*)?$"
             },
             "properties": [
               {
@@ -2709,7 +2714,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^sga_max_size$"
+              "options": "^sga_max_size(:.*)?$"
             },
             "properties": [
               {
@@ -2769,8 +2774,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (component) (oracle_sga_component_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0",
-          "legendFormat": "{{component}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, component) (oracle_sga_component_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, component) (oracle_sga_component_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, component) (oracle_sga_component_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, component) (oracle_sga_component_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{component}}{{who}}",
           "refId": "A"
         },
         {
@@ -2778,8 +2783,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"sga_target|sga_max_size\"}) > 0",
-          "legendFormat": "{{parameter}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"sga_target|sga_max_size\"}) > 0) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"sga_target|sga_max_size\"}) > 0, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"sga_target|sga_max_size\"}) > 0) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"sga_target|sga_max_size\"}) > 0, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{parameter}}{{who}}",
           "refId": "B"
         }
       ]
@@ -2836,7 +2841,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^pga_aggregate_target$"
+              "options": "^pga_aggregate_target(:.*)?$"
             },
             "properties": [
               {
@@ -2876,7 +2881,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^pga_aggregate_limit$"
+              "options": "^pga_aggregate_limit(:.*)?$"
             },
             "properties": [
               {
@@ -2936,8 +2941,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (stat) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=~\"allocated|inuse\"})",
-          "legendFormat": "{{stat}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, stat) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=~\"allocated|inuse\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, stat) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=~\"allocated|inuse\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, stat) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=~\"allocated|inuse\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, stat) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=~\"allocated|inuse\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{stat}}{{who}}",
           "refId": "A"
         },
         {
@@ -2945,8 +2950,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"pga_aggregate_target|pga_aggregate_limit\"}) > 0",
-          "legendFormat": "{{parameter}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"pga_aggregate_target|pga_aggregate_limit\"}) > 0) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"pga_aggregate_target|pga_aggregate_limit\"}) > 0, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"pga_aggregate_target|pga_aggregate_limit\"}) > 0) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"pga_aggregate_target|pga_aggregate_limit\"}) > 0, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{parameter}}{{who}}",
           "refId": "B"
         }
       ]
@@ -3004,8 +3009,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0",
-          "legendFormat": "{{parameter}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{parameter}}{{who}}",
           "refId": "A",
           "instant": true,
           "range": false
@@ -3015,8 +3020,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=\"max_allocated\"})",
-          "legendFormat": "PGA peak since startup",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=\"max_allocated\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=\"max_allocated\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=\"max_allocated\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=\"max_allocated\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "pga_peak{{who}}",
           "refId": "B",
           "instant": true,
           "range": false
@@ -3545,8 +3550,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (pdb) (oracle_pdb_memory_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", area=\"sga\"})",
-          "legendFormat": "{{pdb}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, pdb) (oracle_pdb_memory_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", area=\"sga\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, pdb) (oracle_pdb_memory_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", area=\"sga\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, pdb) (oracle_pdb_memory_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", area=\"sga\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, pdb) (oracle_pdb_memory_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", area=\"sga\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "sga{{who}}",
           "refId": "A"
         }
       ]
@@ -3556,7 +3561,7 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
-      "description": "'session pga memory' summed per container. (background) = background processes and sessions not in a PDB. The stack top tracks PGA in use. Empty on non-CDB and 11g targets.",
+      "description": "'session pga memory' summed per container. pga[:INSTANCE] with no PDB part = background processes and sessions not attached to any container (con_id 0); pga[:INSTANCE]:PDB = sessions in that container. The instance part only appears when several instances are shown (RAC, All). The stack top tracks PGA in use. Empty on non-CDB and 11g targets.",
       "id": 69,
       "title": "Session PGA by PDB  (CDB only)",
       "type": "timeseries",
@@ -3622,8 +3627,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (pdb) (label_replace(oracle_pdb_session_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}, \"pdb\", \"(background)\", \"pdb\", \"\"))",
-          "legendFormat": "{{pdb}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((max by (inst_id, pdb) (oracle_pdb_session_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, pdb) (oracle_pdb_session_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((max by (inst_id, pdb) (oracle_pdb_session_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"})) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(max by (inst_id, pdb) (oracle_pdb_session_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "pga{{who}}",
           "refId": "A"
         }
       ]
@@ -3721,8 +3726,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical reads\"}[10m]))",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{name}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical reads\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical reads\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical reads\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical reads\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{name}}{{who}}",
           "refId": "A"
         },
         {
@@ -3730,8 +3735,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical writes\"}[10m]))",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{name}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical writes\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical writes\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical writes\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"physical writes\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{name}}{{who}}",
           "refId": "B"
         }
       ],
@@ -3819,8 +3824,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user commits\"}[10m]))",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{name}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user commits\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user commits\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user commits\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user commits\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{name}}{{who}}",
           "refId": "A"
         },
         {
@@ -3828,8 +3833,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user rollbacks\"}[10m]))",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{name}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user rollbacks\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user rollbacks\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user rollbacks\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"user rollbacks\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{name}}{{who}}",
           "refId": "B"
         },
         {
@@ -3837,8 +3842,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"execute count\"}[10m]))",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{name}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"execute count\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"execute count\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"execute count\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"execute count\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{name}}{{who}}",
           "refId": "C"
         },
         {
@@ -3846,8 +3851,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=~\"parse count.*hard\"}[10m]))",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{name}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"parse count (hard)\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"parse count (hard)\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"parse count (hard)\"}[10m]))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_sysstat_value_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", name=\"parse count (hard)\"}[10m])), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{name}}{{who}}",
           "refId": "D"
         }
       ],
@@ -3947,8 +3952,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, wait_class) (rate(oracle_wait_class_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{wait_class}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, wait_class) (rate(oracle_wait_class_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, wait_class) (rate(oracle_wait_class_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, wait_class) (rate(oracle_wait_class_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, wait_class) (rate(oracle_wait_class_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{wait_class}}{{who}}",
           "refId": "A"
         }
       ],
@@ -4048,8 +4053,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (inst_id, pdb, name) (rate(oracle_time_model_microseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 1e6",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{name}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((sum by (inst_id, pdb, name) (rate(oracle_time_model_microseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 1e6) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_time_model_microseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 1e6, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((sum by (inst_id, pdb, name) (rate(oracle_time_model_microseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 1e6) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(sum by (inst_id, pdb, name) (rate(oracle_time_model_microseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 1e6, \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{name}}{{who}}",
           "refId": "A"
         }
       ],
@@ -4149,8 +4154,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100)",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{event}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100)) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100)) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_time_waited_centiseconds_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])) / 100), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{event}}{{who}}",
           "refId": "A"
         }
       ],
@@ -4238,8 +4243,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_waits_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])))",
-          "legendFormat": "{{pdb}}:{{inst_id}} {{event}}",
+          "expr": "label_replace(label_replace(label_replace(label_join(label_replace(((((topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_waits_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_waits_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m]))), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) == 1), \"pdb\", \"\", \"pdb\", \".*\") or (((((topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_waits_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m])))) * on (inst_id) group_left (instance_name) ((label_replace(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1), \"instance_name\", \"\", \"instance_name\", \".*\") and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) == 1)) or (max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1) and on () (count(max by (inst_id, instance_name) (0 * oracle_instance_uptime_seconds{instance=\"$instance\", inst_id=~\"$inst_id\"} + 1)) > 1)))) or on (inst_id) label_replace(topk(10, sum by (inst_id, pdb, event, wait_class) (rate(oracle_event_waits_total{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}[10m]))), \"instance_name\", \"inst $1\", \"inst_id\", \"(.+)\"))) and on () ((count(count by (pdb) (oracle_session_count{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", pdb!=\"\"})) or on () vector(0)) != 1)), \"who\", \":\", \"instance_name\", \"pdb\"), \"who\", \"$1\", \"who\", \"(.*):\"), \"who\", \"$1\", \"who\", \":(.*)\"), \"who\", \":$1\", \"who\", \"(.+)\")",
+          "legendFormat": "{{event}}{{who}}",
           "refId": "A"
         }
       ],
@@ -4591,7 +4596,8 @@
           "expr": "max by (backup_type, incremental_level, device_type) (last_over_time(oracle_rman_backup_age_seconds{instance=\"$instance\"}[2h]))",
           "format": "table",
           "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": ""
         },
         {
           "datasource": {
@@ -4601,7 +4607,8 @@
           "expr": "max by (backup_type, incremental_level, device_type) (last_over_time(oracle_rman_backup_duration_seconds{instance=\"$instance\"}[2h]))",
           "format": "table",
           "instant": true,
-          "refId": "B"
+          "refId": "B",
+          "legendFormat": ""
         }
       ],
       "title": "Backup Age & Duration",
@@ -5018,7 +5025,8 @@
           "expr": "max by (instance, pdb, tablespace, file_name) (oracle_datafile_over_maxsize{instance=\"$instance\", pdb=~\"$pdb\"})",
           "format": "table",
           "instant": true,
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": ""
         }
       ],
       "title": "Datafiles Over Maxsize  (autoextend risk)",
@@ -5163,19 +5171,20 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(oracle_session_count{instance=\"$instance\"}, inst_id)",
+        "definition": "query_result(max by (inst_id, instance_name) (oracle_instance_uptime_seconds{instance=\"$instance\"}))",
         "hide": 0,
         "includeAll": true,
-        "label": "Instance ID",
+        "label": "Instance",
         "multi": false,
         "name": "inst_id",
         "options": [],
         "query": {
-          "query": "label_values(oracle_session_count{instance=\"$instance\"}, inst_id)",
-          "refId": "StandardVariableQuery"
+          "query": "query_result(max by (inst_id, instance_name) (oracle_instance_uptime_seconds{instance=\"$instance\"}))",
+          "refId": "StandardVariableQuery",
+          "qryType": 3
         },
         "refresh": 2,
-        "regex": "",
+        "regex": "/inst_id=\"(?<value>[^\"]+)\".*instance_name=\"(?<text>[^\"]+)\"/",
         "regexApplyTo": "value",
         "skipUrlSync": false,
         "sort": 1,
@@ -5309,5 +5318,5 @@
   "timezone": "browser",
   "title": "Oracle Exporter",
   "uid": "oracle-exporter",
-  "version": 74
+  "version": 79
 }
