@@ -20,6 +20,9 @@ collectors:
   tablespace:
     enabled: true
 
+  tablespace_io:
+    enabled: true
+
   asm_diskgroup:
     enabled: true     # auto-runs on ASM targets; also runs on DB targets when enabled here or per-target
 

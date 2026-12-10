@@ -16,14 +16,14 @@ type Config struct {
 }
 
 type TargetConfig struct {
-	Host          string            `yaml:"host"`
-	Port          int               `yaml:"port"`
-	Service       string            `yaml:"service"`
-	ConnectString string            `yaml:"connect_string"`
-	Username      string            `yaml:"username"`
-	Password      string            `yaml:"password"`
-	Privilege     string            `yaml:"privilege"` // sysdba, sysasm, sysoper — required for ASM
-	Labels        map[string]string `yaml:"labels"`
+	Host          string             `yaml:"host"`
+	Port          int                `yaml:"port"`
+	Service       string             `yaml:"service"`
+	ConnectString string             `yaml:"connect_string"`
+	Username      string             `yaml:"username"`
+	Password      string             `yaml:"password"`
+	Privilege     string             `yaml:"privilege"` // sysdba, sysasm, sysoper — required for ASM
+	Labels        map[string]string  `yaml:"labels"`
 	Collectors    CollectorOverrides `yaml:"collectors"`
 }
 
@@ -69,6 +69,7 @@ func (c *CollectorOverride) UnmarshalYAML(value *yaml.Node) error {
 // A nil pointer means "inherit from global default".
 type CollectorOverrides struct {
 	Tablespace        *CollectorOverride `yaml:"tablespace"`
+	TablespaceIO      *CollectorOverride `yaml:"tablespace_io"`
 	ASMDiskgroup      *CollectorOverride `yaml:"asm_diskgroup"`
 	Session           *CollectorOverride `yaml:"session"`
 	Sysstat           *CollectorOverride `yaml:"sysstat"`
@@ -102,6 +103,7 @@ func (o CollectorOverrides) Apply(base CollectorSet) CollectorSet {
 	}
 	return CollectorSet{
 		Tablespace:        apply(o.Tablespace, base.Tablespace),
+		TablespaceIO:      apply(o.TablespaceIO, base.TablespaceIO),
 		ASMDiskgroup:      apply(o.ASMDiskgroup, base.ASMDiskgroup),
 		Session:           apply(o.Session, base.Session),
 		Sysstat:           apply(o.Sysstat, base.Sysstat),
@@ -145,6 +147,7 @@ func (t TargetConfig) DSN() string {
 
 type CollectorSet struct {
 	Tablespace        CollectorConfig `yaml:"tablespace"`
+	TablespaceIO      CollectorConfig `yaml:"tablespace_io"`
 	ASMDiskgroup      CollectorConfig `yaml:"asm_diskgroup"`
 	Session           CollectorConfig `yaml:"session"`
 	Sysstat           CollectorConfig `yaml:"sysstat"`

@@ -168,6 +168,27 @@ non-CDB: queries `dba_tablespace_usage_metrics` + `dba_tablespaces`.
 
 ---
 
+### `tablespace_io`
+
+Physical I/O per tablespace, from `gv$filestat` (permanent datafiles) unioned with `gv$tempstat` (tempfiles — `v$filestat` alone never covers TEMP tablespaces) grouped by tablespace (bounded cardinality, unlike per-datafile stats). All values are cumulative since instance startup — use `rate()`/`increase()`.
+
+`v$filestat` is instance-scoped: each RAC instance only tracks I/O it personally issued. This collector uses `gv$filestat`/`gv$datafile` with an `inst_id` label (same convention as `sysstat`/`syswaitclass`/`systimemodel`/`event`) — on single-instance targets `inst_id` is just always `1`. Aggregate across instances in PromQL with `sum by (pdb, tablespace) (...)`.
+
+| Metric | Type | Labels | Description |
+|---|---|---|---|
+| `oracle_tablespace_io_reads_total` | Counter | `inst_id`, `pdb`, `tablespace` | Physical reads |
+| `oracle_tablespace_io_writes_total` | Counter | `inst_id`, `pdb`, `tablespace` | Physical writes |
+| `oracle_tablespace_io_read_bytes_total` | Counter | `inst_id`, `pdb`, `tablespace` | Physical bytes read |
+| `oracle_tablespace_io_write_bytes_total` | Counter | `inst_id`, `pdb`, `tablespace` | Physical bytes written |
+| `oracle_tablespace_io_read_time_centiseconds_total` | Counter | `inst_id`, `pdb`, `tablespace` | Cumulative read time |
+| `oracle_tablespace_io_write_time_centiseconds_total` | Counter | `inst_id`, `pdb`, `tablespace` | Cumulative write time |
+
+CDB: unions `gv$filestat`/`CDB_DATA_FILES` with `gv$tempstat`/`CDB_TEMP_FILES` (joined on `file_id = file#` and `con_id`), then `v$containers` for the PDB name.  
+non-CDB: unions `gv$filestat`/`dba_data_files` with `gv$tempstat`/`dba_temp_files` (joined on `file_id = file#`).  
+Block size for byte conversion is derived per-file from `gv$datafile`/`gv$tempfile` (bigfile tablespaces can differ).
+
+---
+
 ### `asm_diskgroup`
 
 Mirror-aware capacity metrics from `V$ASM_DISKGROUP`.

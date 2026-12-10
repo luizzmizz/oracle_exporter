@@ -82,6 +82,9 @@ func Build(cfg config.CollectorSet, meta target.Meta) ([]Collector, error) {
 	if cfg.Tablespace.IsEnabled() {
 		collectors = append(collectors, &TablespaceCollector{isCDB: meta.IsCDB})
 	}
+	if cfg.TablespaceIO.IsEnabled() {
+		collectors = append(collectors, &TablespaceIOCollector{isCDB: meta.IsCDB})
+	}
 	if cfg.ASMDiskgroup.IsExplicitlyEnabled() {
 		collectors = append(collectors, &ASMDiskgroupCollector{})
 	}
