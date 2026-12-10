@@ -129,7 +129,7 @@ func Build(cfg config.CollectorSet, meta target.Meta) ([]Collector, error) {
 		collectors = append(collectors, &SanityCollector{isCDB: meta.IsCDB})
 	}
 	if cfg.Rman.IsEnabled() {
-		collectors = append(collectors, &RmanCollector{})
+		collectors = append(collectors, &RmanCollector{isCDB: meta.IsCDB})
 	}
 	return collectors, nil
 }
