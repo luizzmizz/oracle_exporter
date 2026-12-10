@@ -880,6 +880,18 @@
       "type": "table"
     },
     {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 40,
+      "title": "Tablespace & ASM",
+      "type": "row"
+    },
+    {
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -1424,18 +1436,6 @@
         }
       ],
       "type": "table"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 14
-      },
-      "id": 40,
-      "title": "Tablespace & ASM",
-      "type": "row"
     },
     {
       "datasource": {
@@ -2265,6 +2265,172 @@
         "type": "prometheus",
         "uid": "${datasource}"
       },
+      "id": 60,
+      "type": "bargauge",
+      "title": "Sessions & Processes vs Limit",
+      "description": "Current use as % of the sessions / processes parameter (gv$resource_limit). The thin bar is the peak since instance startup. At 100% new connections fail (ORA-00018 / ORA-00020).",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 39
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "top",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100",
+          "legendFormat": "{{resource}} now \u00b7 inst {{inst_id}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (inst_id, resource) (oracle_resource_max_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100",
+          "legendFormat": "{{resource}} peak since startup \u00b7 inst {{inst_id}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "sessions and processes as % of their limits over time. Dashed lines: 70% / 85%.",
+      "id": 61,
+      "title": "Sessions & Processes Usage %",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 8,
+        "y": 39
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "axisPlacement": "auto",
+            "lineInterpolation": "linear",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (inst_id, resource) (oracle_resource_current_utilization{instance=\"$instance\", inst_id=~\"$inst_id\", resource=~\"sessions|processes\"}) / on (inst_id, resource) max by (inst_id, resource) (oracle_resource_limit{instance=\"$instance\", inst_id=~\"$inst_id\"}) * 100",
+          "legendFormat": "{{resource}} \u00b7 inst {{inst_id}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2316,7 +2482,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 39
+        "y": 47
       },
       "id": 11,
       "options": {
@@ -2405,7 +2571,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 39
+        "y": 47
       },
       "id": 12,
       "options": {
@@ -2444,7 +2610,1031 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 55
+      },
+      "id": 62,
+      "title": "Memory",
+      "type": "row",
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Stacked: current size of each SGA component (gv$sga_dynamic_components). Dashed: sga_target / sga_max_size. On RAC pick one inst_id, or the components of all instances stack together.",
+      "id": 63,
+      "title": "SGA by Component",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 0,
+        "y": 56
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 25,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "axisPlacement": "auto",
+            "lineInterpolation": "linear",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^sga_target$"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^sga_max_size$"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (component) (oracle_sga_component_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0",
+          "legendFormat": "{{component}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"sga_target|sga_max_size\"}) > 0",
+          "legendFormat": "{{parameter}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "PGA allocated and in use (gv$pgastat). Dashed: pga_aggregate_target (a soft goal) and pga_aggregate_limit (hard cap: sessions get ORA-04036 above it).",
+      "id": 64,
+      "title": "PGA",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 8,
+        "y": 56
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "axisPlacement": "auto",
+            "lineInterpolation": "linear",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^pga_aggregate_target$"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^pga_aggregate_limit$"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (stat) (oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=~\"allocated|inuse\"})",
+          "legendFormat": "{{stat}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", parameter=~\"pga_aggregate_target|pga_aggregate_limit\"}) > 0",
+          "legendFormat": "{{parameter}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "id": 65,
+      "type": "table",
+      "title": "Memory Settings",
+      "description": "Memory init parameters that are set (memory_target listed means AMM, and then the SGA advisor is empty) and the PGA high-water mark since instance startup.",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 56
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "setting"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (parameter) (oracle_memory_parameter_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"}) > 0",
+          "legendFormat": "{{parameter}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(oracle_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", stat=\"max_allocated\"})",
+          "legendFormat": "PGA peak since startup",
+          "refId": "B",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ],
+            "includeTimeField": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Field": "setting",
+              "Last *": "value",
+              "Last": "value"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "setting"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "id": 70,
+      "type": "stat",
+      "title": "PGA Over-allocations (range)",
+      "description": "Times PGA had to exceed pga_aggregate_target in the selected time range (gv$pgastat 'over allocation count'). Anything above 0 means pga_aggregate_target is too small for the workload.",
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 16,
+        "y": 63
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(oracle_pga_over_allocation_total{instance=\"$instance\", inst_id=~\"$inst_id\"}[$__range])) or vector(0)",
+          "legendFormat": "over-allocations",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "id": 66,
+      "type": "barchart",
+      "title": "SGA Advisor \u2014 est. DB time vs SGA size",
+      "description": "SGA target advisor (gv$sga_target_advice, refreshed every 15 min): estimated DB time at each SGA size, relative to today (1.0 = no change). x = size factor (1.0 = current sga_target). Bars near 1 on the left mean the SGA can shrink that far for free. Empty with AMM or a manual SGA. One instance: pick inst_id on RAC.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 66
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 3,
+          "unit": "none",
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "gradientMode": "none",
+            "axisPlacement": "auto",
+            "axisLabel": "DB time factor (log)",
+            "scaleDistribution": {
+              "type": "log",
+              "log": 2
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1.05
+              },
+              {
+                "color": "red",
+                "value": 1.2
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SGA size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": true,
+                  "tooltip": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "vertical",
+        "xField": "size factor",
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.8,
+        "barWidth": 0.9,
+        "xTickLabelRotation": -45,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (size_factor) (oracle_sga_target_advice_db_time_factor{instance=\"$instance\", inst_id=~\"$inst_id\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (size_factor) (oracle_sga_target_advice_size_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"})",
+          "legendFormat": "",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "size_factor": 0,
+              "Value #A": 1,
+              "Value #B": 2
+            },
+            "renameByName": {
+              "size_factor": "size factor",
+              "Value #A": "DB time factor",
+              "Value #B": "SGA size"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "SGA size"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "id": 67,
+      "type": "barchart",
+      "title": "PGA Advisor \u2014 est. cache hit % vs PGA target",
+      "description": "PGA target advisor (gv$pga_target_advice, refreshed every 15 min). Bars: estimated cache hit % (higher is better; work areas done in memory, not temp). Red bars: estimated over-allocations at that size (> 0 means too small). x = size factor (1.0 = current pga_aggregate_target).",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 66
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "gradientMode": "none",
+            "axisPlacement": "auto"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cache hit %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "over-allocations"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PGA target"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": true,
+                  "tooltip": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "vertical",
+        "xField": "size factor",
+        "showValue": "never",
+        "stacking": "none",
+        "groupWidth": 0.8,
+        "barWidth": 0.9,
+        "xTickLabelRotation": -45,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (size_factor) (oracle_pga_target_advice_cache_hit_percent{instance=\"$instance\", inst_id=~\"$inst_id\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (size_factor) (oracle_pga_target_advice_overalloc_count{instance=\"$instance\", inst_id=~\"$inst_id\"})",
+          "legendFormat": "",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (size_factor) (oracle_pga_target_advice_size_bytes{instance=\"$instance\", inst_id=~\"$inst_id\"})",
+          "legendFormat": "",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "size_factor": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "size_factor": "size factor",
+              "Value #A": "cache hit %",
+              "Value #B": "over-allocations",
+              "Value #C": "PGA target"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "PGA target"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "SGA used per container, last minute (gv$rsrcpdbmetric). Needs an active CDB resource plan (DEFAULT_CDB_PLAN counts). Empty on non-CDB and 11g targets.",
+      "id": 68,
+      "title": "SGA by PDB  (CDB only)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 75
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 25,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "axisPlacement": "auto",
+            "lineInterpolation": "linear",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (pdb) (oracle_pdb_memory_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\", area=\"sga\"})",
+          "legendFormat": "{{pdb}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "'session pga memory' summed per container. (background) = background processes and sessions not in a PDB. The stack top tracks PGA in use. Empty on non-CDB and 11g targets.",
+      "id": 69,
+      "title": "Session PGA by PDB  (CDB only)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 75
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 25,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "axisPlacement": "auto",
+            "lineInterpolation": "linear",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (pdb) (label_replace(oracle_pdb_session_pga_bytes{instance=\"$instance\", inst_id=~\"$inst_id\", pdb=~\"$pdb\"}, \"pdb\", \"(background)\", \"pdb\", \"\"))",
+          "legendFormat": "{{pdb}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 85
       },
       "id": 42,
       "title": "Activity",
@@ -2506,7 +3696,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 48
+        "y": 86
       },
       "id": 14,
       "options": {
@@ -2604,7 +3794,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 48
+        "y": 86
       },
       "id": 15,
       "options": {
@@ -2670,7 +3860,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 56
+        "y": 94
       },
       "id": 43,
       "title": "Wait Classes",
@@ -2732,7 +3922,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 57
+        "y": 95
       },
       "id": 17,
       "options": {
@@ -2771,7 +3961,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 65
+        "y": 103
       },
       "id": 44,
       "title": "Time Model",
@@ -2833,7 +4023,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 66
+        "y": 104
       },
       "id": 19,
       "options": {
@@ -2872,7 +4062,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 74
+        "y": 112
       },
       "id": 45,
       "title": "Top Wait Events",
@@ -2934,7 +4124,7 @@
         "h": 8,
         "w": 14,
         "x": 0,
-        "y": 75
+        "y": 113
       },
       "id": 21,
       "options": {
@@ -3023,7 +4213,7 @@
         "h": 8,
         "w": 10,
         "x": 14,
-        "y": 75
+        "y": 113
       },
       "id": 22,
       "options": {
@@ -3062,7 +4252,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 83
+        "y": 121
       },
       "id": 46,
       "title": "Recovery",
@@ -3124,7 +4314,7 @@
         "h": 9,
         "w": 13,
         "x": 0,
-        "y": 84
+        "y": 122
       },
       "id": 35,
       "options": {
@@ -3210,7 +4400,7 @@
         "h": 3,
         "w": 4,
         "x": 13,
-        "y": 84
+        "y": 122
       },
       "id": 24,
       "options": {
@@ -3370,7 +4560,7 @@
         "h": 9,
         "w": 7,
         "x": 17,
-        "y": 84
+        "y": 122
       },
       "id": 37,
       "options": {
@@ -3465,7 +4655,7 @@
         "h": 3,
         "w": 4,
         "x": 13,
-        "y": 87
+        "y": 125
       },
       "id": 25,
       "options": {
@@ -3523,7 +4713,7 @@
         "h": 3,
         "w": 4,
         "x": 13,
-        "y": 90
+        "y": 128
       },
       "id": 26,
       "options": {
@@ -3561,7 +4751,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 93
+        "y": 131
       },
       "id": 47,
       "title": "Data Guard",
@@ -3601,7 +4791,7 @@
         "h": 4,
         "w": 12,
         "x": 0,
-        "y": 94
+        "y": 132
       },
       "id": 28,
       "options": {
@@ -3667,7 +4857,7 @@
         "h": 4,
         "w": 12,
         "x": 12,
-        "y": 94
+        "y": 132
       },
       "id": 29,
       "options": {
@@ -3705,7 +4895,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 98
+        "y": 136
       },
       "id": 48,
       "title": "Sanity",
@@ -3803,7 +4993,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 99
+        "y": 137
       },
       "id": 31,
       "options": {
@@ -4119,5 +5309,5 @@
   "timezone": "browser",
   "title": "Oracle Exporter",
   "uid": "oracle-exporter",
-  "version": 73
+  "version": 74
 }
