@@ -25,6 +25,11 @@ var (
 		"Oracle SQL patch history (1 = applied)",
 		[]string{"patch_id", "description", "status", "action", "action_time"}, nil,
 	)
+	patchInstalledDesc = prometheus.NewDesc(
+		"oracle_patch_installed",
+		"Currently installed Oracle patches. Value is 1. type=ru|sqlpatch|binary.",
+		[]string{"patch_id", "description", "type", "ru_version"}, nil,
+	)
 )
 
 type InfoCollector struct {
@@ -48,6 +53,9 @@ func (c *InfoCollector) Update(ctx context.Context, db *sql.DB, ch chan<- promet
 	}
 	if err := c.collectSQLPatch(ctx, db, ch); err != nil {
 		slog.Warn("sqlpatch info collection failed", "err", err)
+	}
+	if err := c.collectInstalledPatches(ctx, db, ch); err != nil {
+		slog.Warn("patch inventory collection failed", "err", err)
 	}
 	return nil
 }
@@ -96,6 +104,74 @@ func (c *InfoCollector) collectPDBs(ctx context.Context, db *sql.DB, ch chan<- p
 		}
 		ch <- prometheus.MustNewConstMetric(pdbInfoDesc, prometheus.GaugeValue, 1,
 			name, openMode, restricted)
+	}
+	return rows.Err()
+}
+
+func (c *InfoCollector) collectInstalledPatches(ctx context.Context, db *sql.DB, ch chan<- prometheus.Metric) error {
+	rows, err := db.QueryContext(ctx, `
+		SELECT TO_CHAR(s.patch_id), SUBSTR(s.description, 1, 200), 'ru', TO_CHAR(r.ru_version)
+		FROM dba_registry_sqlpatch s
+		JOIN dba_registry_sqlpatch_ru_info r ON s.patch_id = r.patch_id
+		WHERE s.action = 'APPLY' AND s.status = 'SUCCESS'
+		  AND s.action_time = (
+		      SELECT MAX(s2.action_time) FROM dba_registry_sqlpatch s2
+		      JOIN dba_registry_sqlpatch_ru_info r2 ON s2.patch_id = r2.patch_id
+		      WHERE s2.action = 'APPLY' AND s2.status = 'SUCCESS'
+		  )
+		UNION ALL
+		SELECT TO_CHAR(s.patch_id), SUBSTR(s.description, 1, 200), 'sqlpatch', ''
+		FROM (
+		    SELECT patch_id, description, action,
+		           ROW_NUMBER() OVER (PARTITION BY patch_id ORDER BY action_time DESC) rn
+		    FROM dba_registry_sqlpatch
+		    WHERE status = 'SUCCESS'
+		      AND patch_id NOT IN (SELECT patch_id FROM dba_registry_sqlpatch_ru_info)
+		) s
+		WHERE s.rn = 1 AND s.action = 'APPLY'
+	`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var patchID, description, patchType, ruVersion string
+		if err := rows.Scan(&patchID, &description, &patchType, &ruVersion); err != nil {
+			return err
+		}
+		ch <- prometheus.MustNewConstMetric(patchInstalledDesc, prometheus.GaugeValue, 1,
+			patchID, description, patchType, ruVersion)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+
+	// Best-effort: binary patches present in opatch but absent from dba_registry_sqlpatch.
+	if err := c.collectBinaryPatches(ctx, db, ch); err != nil {
+		slog.Warn("opatch inventory unavailable, binary patches skipped", "err", err)
+	}
+	return nil
+}
+
+func (c *InfoCollector) collectBinaryPatches(ctx context.Context, db *sql.DB, ch chan<- prometheus.Metric) error {
+	rows, err := db.QueryContext(ctx, `
+		SELECT TO_CHAR(x.patch_id), SUBSTR(x.patch_description, 1, 200)
+		FROM XMLTABLE('/patches/patch' PASSING DBMS_QOPATCH.GET_OPATCH_LIST
+		    COLUMNS patch_id          NUMBER        PATH 'patchID',
+		             patch_description VARCHAR2(200) PATH 'patchDescription') x
+		WHERE x.patch_id NOT IN (SELECT patch_id FROM dba_registry_sqlpatch)
+	`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var patchID, description string
+		if err := rows.Scan(&patchID, &description); err != nil {
+			return err
+		}
+		ch <- prometheus.MustNewConstMetric(patchInstalledDesc, prometheus.GaugeValue, 1,
+			patchID, description, "binary", "")
 	}
 	return rows.Err()
 }
